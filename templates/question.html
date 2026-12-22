@@ -1,0 +1,12 @@
+<section class="panel">
+  <div class="tags">
+    <span>{{ item.get_skill_display }}</span><span>{{ item.get_difficulty_display }}</span><span>{{ item.max_marks }} marks</span>
+    {% if item.independent %}
+      <span>Independent</span>
+    {% endif %}
+  </div>
+  <h2>Question</h2>
+  <p class="copy">{{ item.question }}</p>
+  <h3>Learning objective</h3>
+  <div class="copy">{{ item.objective }}</div>
+</section>

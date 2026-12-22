@@ -1,0 +1,51 @@
+<section class="panel">
+  <h2>Initial assessment</h2>
+  {% if record.result %}
+    {% with r=record.result %}
+      <p>{{ r.summary }}</p>
+      {% if r.breakdown %}
+        <details>
+          <summary>Skill scores and rubric</summary>
+          {% for row in r.breakdown %}
+            <h3>{{ row.skill }} · {{ row.total }}/100</h3>
+            <p>Constraints {{ row.constraints }}/25 · Evidence {{ row.evidence }}/25 ·
+              Alternatives {{ row.alternatives }}/25 · Conclusion {{ row.conclusion }}/25</p>
+          {% endfor %}
+        </details>
+      {% endif %}
+      <dl>
+        <dt>Strengths</dt>
+        <dd>
+          {{ r.strengths }}
+        </dd>
+        <dt>Weaknesses</dt>
+        <dd>
+          {{ r.weaknesses }}
+        </dd>
+        <dt>Practice next</dt>
+        <dd>
+          {{ r.improvements }}
+        </dd>
+        <dt>Evidence</dt>
+        <dd>
+          {{ r.evidence }}
+        </dd>
+      </dl>
+      <p class="muted">Indicative AI feedback for practice. These scores do not measure intelligence.</p>
+    {% endwith %}
+  {% elif record %}
+    <p>Responses saved. AI analysis is pending.</p>
+  {% else %}
+    <p>The student has yet to complete the diagnostic.</p>
+  {% endif %}
+  {% if record %}
+    <details>
+      <summary>Questions and responses</summary>
+      {% for response in record.responses.values %}
+        <h3>{{ response.skill }}</h3>
+        <p>{{ response.question }}</p>
+        <p class="copy">{{ response.answer }}</p>
+      {% endfor %}
+    </details>
+  {% endif %}
+</section>

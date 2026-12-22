@@ -1,0 +1,28 @@
+<div class="metrics">
+  <section class="panel">
+    <span>
+      {% if students != None %}
+        Assigned students
+      {% else %}
+        Average marks
+      {% endif %}
+    </span><strong>
+      {% if students != None %}
+        {{ students|length }}
+      {% elif average != None %}
+        {{ average }}%
+      {% else %}
+        —
+      {% endif %}
+    </strong>
+  </section>
+  <section class="panel">
+    <span>Active assignments</span><strong>{{ active }}</strong>
+  </section>
+  <section class="panel">
+    <span>Pending evaluations</span><strong>{{ pending }}</strong>
+  </section>
+  <section class="panel">
+    <span>Completed</span><strong>{{ completed }}</strong>
+  </section>
+</div>

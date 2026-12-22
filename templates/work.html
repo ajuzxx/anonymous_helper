@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+  <a class="back" href="{% url 'student' %}">← My dashboard</a>
+  <div class="heading">
+    <h1>{{ item.title }}</h1>
+    {% include "status.html" %}
+  </div>
+  <form method="post"
+        data-busy="Saving your work…"
+        class="{% if item.hints_enabled and active %}split{% else %}reading{% endif %}">
+    {% include "token.html" %}
+    <div>
+      {% include "question.html" %}
+      {% if active %}
+        <section class="panel">
+          <h2>{{ form.answer.label_tag }}</h2>
+          {{ form.answer }}{{ form.answer.errors }}
+          <p class="muted">After submission your answer is locked.</p>
+          <div class="actions">
+            <button class="btn btn-outline-primary" name="action" value="save">Save draft</button>
+            <button class="btn btn-primary" name="action" value="submit">Submit answer</button>
+          </div>
+        </section>
+      {% else %}
+        {% if item.state == "done" %}
+          <section class="panel">
+            <div class="eyebrow">Mentor score</div>
+            <h2>{{ item.marks }} / {{ item.max_marks }}</h2>
+            <h3>Coaching feedback</h3>
+            <p class="copy">{{ item.feedback }}</p>
+          </section>
+        {% else %}
+          <div class="alert alert-info">
+            Your answer is saved. Your score and coaching feedback will appear here after mentor approval.
+          </div>
+        {% endif %}
+        <section class="panel">
+          <h2>Submitted answer</h2>
+          <p class="copy">{{ item.answer }}</p>
+        </section>
+      {% endif %}
+    </div>
+    {% if active and item.hints_enabled %}
+      <aside class="panel assistant">
+        <div class="eyebrow">✧ &nbsp; Guided practice</div>
+        <h2>AI Coaching Assistant</h2>
+        <p>{{ item.hints_used }} of 3 hints used</p>
+        {% for hint in item.revealed %}
+          <article>
+            <h3>Hint {{ forloop.counter }}</h3>
+          {{ hint }}</article>
+        {% endfor %}
+        {% if item.hints_used < 3 %}
+          {% if not item.hints_used %}
+            <p>Try the question first. Write at least 40 characters with six distinct words. Your first attempt will be saved.</p>
+          {% endif %}
+          <button class="btn btn-outline-primary w-100"
+                  name="action"
+                  value="hint">Reveal next hint</button>
+        {% endif %}
+      </aside>
+    {% endif %}
+  </form>
+{% endblock %}

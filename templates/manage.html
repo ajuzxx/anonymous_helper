@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block content %}
+  <a class="back" href="{% url 'profile' item.student_id %}">← {{ item.student.username }}</a>
+  <div class="heading">
+    <h1>{{ item.title }}</h1>
+    {% include "status.html" %}
+  </div>
+  <div class="split">
+    <div>
+      {% include "question.html" %}
+      <section class="panel">
+        <h2>Evaluation criteria</h2>
+        <p class="copy">{{ item.criteria }}</p>
+        {% if item.instructions %}
+          <h3>Private AI instructions</h3>
+          <p class="copy">{{ item.instructions }}</p>
+        {% endif %}
+        {% if item.hints_enabled and item.state != "draft" %}
+          <details>
+            <summary>{{ item.hints_used }} / 3 hints used</summary>
+            {% for hint in item.hints %}
+              <p>
+                {{ forloop.counter }}. {{ hint }}
+                {% if forloop.counter <= item.hints_used %}
+                  · Revealed
+                {% endif %}
+              </p>
+            {% endfor %}
+          </details>
+        {% endif %}
+      </section>
+      {% if item.submitted_at %}
+        <section class="panel">
+          <h2>Initial attempt</h2>
+          <p class="copy">{{ item.initial|default:"No hints requested." }}</p>
+          <h2>Final answer</h2>
+          <p class="copy">{{ item.answer }}</p>
+        </section>
+        <section class="panel">
+          <h2>AI evaluation</h2>
+          {% if item.evaluation %}
+            <p class="muted">Advisory only · Private</p>
+            <dl>
+              {% for k,v in item.evaluation.items %}
+                <dt>
+                  {% if k == "suggested_marks" %}
+                    Suggested marks
+                  {% elif k == "missing" %}
+                    Missing considerations
+                  {% else %}
+                    {{ k|capfirst }}
+                  {% endif %}
+                </dt>
+                <dd>
+                  {{ v }}
+                </dd>
+              {% endfor %}
+            </dl>
+          {% else %}
+            <p>No AI evaluation available.</p>
+            {% if pending and not item.feedback %}
+              <form method="post" data-busy="Evaluating…">
+                {% include "token.html" %}
+                <button class="btn btn-outline-primary"
+                        name="action"
+                        value="retry">Retry AI evaluation</button>
+              </form>
+            {% endif %}
+          {% endif %}
+        </section>
+      {% endif %}
+    </div>
+    <div>
+      {% if item.state == "draft" %}
+        <section class="panel">
+          <h2>Review hints</h2>
+          <p>Edit each prompt. Check for solutions or personal messages before publishing.</p>
+          {% if not item.hints %}
+            <p>No hints generated. Retry, fill them in manually or publish without hints.</p>
+          {% endif %}
+          <form method="post" data-busy="Preparing hints…">
+            {% include "token.html" %}
+            {{ hint_form.as_div }}
+            <div class="actions">
+              <button class="btn btn-primary"
+                      name="action"
+                      value="publish">Approve hints &amp; publish</button>
+              <button class="btn btn-outline-primary"
+                      name="action"
+                      value="generate"
+                      formnovalidate>Regenerate hints</button>
+              <button class="btn btn-light"
+                      name="action"
+                      value="disable"
+                      formnovalidate>Publish without hints</button>
+            </div>
+          </form>
+        </section>
+      {% elif pending and not item.feedback %}
+        <section class="panel">
+          <h2>Mentor review</h2>
+          <p>Score out of {{ item.max_marks }}. Only the final marks and approved coaching will be shared.</p>
+          <form method="post" data-busy="Preparing preview…">
+            {% include "token.html" %}
+            {{ review.as_div }}
+            <div class="actions">
+              <button class="btn btn-primary"
+                      name="action"
+                      value="feedback">Preview AI feedback</button>
+              <button class="btn btn-outline-primary"
+                      name="action"
+                      value="manual">Preview standard tip</button>
+            </div>
+            <p class="muted mt-3">The standard tip is a prewritten exercise for this skill. It works offline.</p>
+          </form>
+        </section>
+      {% elif item.feedback %}
+        <section class="panel">
+          <h2>
+            Student
+            {% if pending %}
+              preview
+            {% else %}
+              feedback
+            {% endif %}
+          </h2>
+          <h3>{{ item.marks }} / {{ item.max_marks }}</h3>
+          <p class="copy">{{ item.feedback }}</p>
+          {% if pending %}
+            <form method="post">
+              {% include "token.html" %}
+              <div class="actions">
+                <button class="btn btn-primary"
+                        name="action"
+                        value="approve">Approve &amp; complete</button>
+                <button class="btn btn-light" name="action" value="revise">Revise review</button>
+              </div>
+            </form>
+          {% endif %}
+          <hr>
+          <h3>Private notes</h3>
+          <p class="copy">{{ item.notes|default:"None" }}</p>
+          <h3>Improvement areas</h3>
+          <p class="copy">{{ item.areas }}</p>
+        </section>
+      {% else %}
+        <section class="panel">
+          <h2>Waiting for submission</h2>
+          <p>The assignment is available to {{ item.student.username }}.</p>
+        </section>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

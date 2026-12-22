@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="reading">
+    <div class="eyebrow">Coaching</div>
+    <h1>Create assignment</h1>
+    <p>Set a goal and describe how you’ll evaluate the reasoning.</p>
+    <form method="post" class="panel" data-busy="Preparing assignment…">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button class="btn btn-primary" id="create">Generate hints</button>
+      <a class="btn btn-light" href="{% url 'mentor' %}">Cancel</a></form>
+  </div>
+{% endblock %}

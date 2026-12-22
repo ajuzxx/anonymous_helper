@@ -1,0 +1,24 @@
+{% for item in rows %}
+  <a class="entry"
+     href="{% if user.role == 'mentor' %}{% url 'manage' item.pk %}{% else %}{% url 'work' item.pk %}{% endif %}">
+    <div>
+      <b>{{ item.title }}</b><small>
+        {% if user.role == "mentor" %}
+          {{ item.student.username }} ·
+        {% endif %}
+        {{ item.get_skill_display }} · {{ item.get_difficulty_display }}
+        {% if item.independent %}
+          · Independent
+        {% elif item.hints_enabled %}
+          · {{ item.hints_used }} hints used
+        {% endif %}
+      </small>
+    </div>
+    {% if item.state == "done" %}
+      <b>{{ item.marks }}/{{ item.max_marks }}</b>
+    {% endif %}
+    {% include "status.html" %}
+  </a>
+{% empty %}
+  <p class="empty">{{ empty }}</p>
+{% endfor %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="panel">
+    <div class="eyebrow">
+      {% if register %}
+        Student registration
+      {% else %}
+        Account access
+      {% endif %}
+    </div>
+    <h1>
+      {% if register %}
+        Create your account
+      {% else %}
+        Welcome back
+      {% endif %}
+    </h1>
+    <p>
+      {% if register %}
+        Start with a five-question thinking diagnostic.
+      {% else %}
+        Sign in to your coaching workspace.
+      {% endif %}
+    </p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button class="btn btn-primary w-100">
+        {% if register %}
+          Create student account
+        {% else %}
+          Sign in
+        {% endif %}
+      </button>
+    </form>
+    <div class="text-center mt-4">
+      {% if register %}
+        Already registered? <a href="{% url 'login' %}">Sign in</a>
+      {% else %}
+        New student? <a href="{% url 'register' %}">Create an account</a>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="eyebrow">Mentor overview</div>
+  <div class="heading">
+    <h1>Welcome, {{ user.username }}</h1><a href="{% url 'create' %}"
+                                            class="btn btn-primary">＋ Create assignment</a>
+  </div>
+  {% include "metrics.html" %}
+  <div class="columns">
+    <div>
+      <section class="panel" id="students">
+        <h2>My students</h2>
+        {% for person in students %}
+          <div class="entry"><span class="avatar">{{ person.username|first|upper }}</span><a href="{% url 'profile' person.pk %}">{{ person.username }}<small>Diagnostic
+            {% if person.diagnostic.result %}
+              review ready
+            {% elif person.diagnostic %}
+              submitted
+            {% else %}
+              pending
+            {% endif %}
+            </small></a>
+            <a class="btn btn-light"
+               href="{% url 'create' %}?student={{ person.pk }}">Create assignment</a>
+          </div>
+        {% empty %}
+          <p class="empty">Students will appear here after allocation at sign-in.</p>
+        {% endfor %}
+      </section>
+      <section class="panel">
+        <h2>Recent submissions</h2>
+        {% include "list.html" with rows=recent empty="No submissions yet." %}
+      </section>
+    </div>
+    <div>
+      <section class="panel" id="review">
+        <h2>Ready for review</h2>
+        {% include "list.html" with rows=queue empty="You’re all caught up." %}
+      </section>
+      <section class="panel">
+        <h2>Draft assignments</h2>
+        {% include "list.html" with rows=drafts empty="No hints waiting for approval." %}
+      </section>
+    </div>
+  </div>
+{% endblock %}

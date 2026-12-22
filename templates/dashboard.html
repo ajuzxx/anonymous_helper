@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block content %}
+  {% if user.role == "mentor" %}
+    <a class="back" href="{% url 'mentor' %}">← My students</a>
+    <div class="heading">
+      <h1>{{ person.username }}</h1><a class="btn btn-primary"
+                                       href="{% url 'create' %}?student={{ person.pk }}">＋ Create assignment</a>
+    </div>
+  {% else %}
+    <div class="eyebrow">Student overview</div>
+    <h1>Welcome, {{ person.username }}</h1>
+    {% if not record.result %}
+      <p>Diagnostic saved. <a href="{% url 'diagnostic' %}">Retry analysis</a> to see your skill profile.</p>
+    {% endif %}
+  {% endif %}
+  {% include "metrics.html" %}
+  <div class="columns">
+    <div>
+      <section class="panel" id="tasks">
+        <div class="heading">
+          <h2>Assignments</h2>
+          {% if total %}
+            <span class="muted">{{ completed }} of {{ total }} complete · {{ completion }}%</span>
+          {% endif %}
+        </div>
+        {% if total %}
+          <progress max="100" value="{{ completion }}" aria-label="Completion"></progress>
+        {% endif %}
+        {% include "list.html" with rows=items empty="Published assignments will appear here." %}
+      </section>
+      <section class="panel">
+        <h2>Recent coaching feedback</h2>
+        {% for a in recent %}
+          <h3>{{ a.title }}</h3>
+          <p class="copy">{{ a.feedback }}</p>
+        {% empty %}
+          <p class="empty">Approved coaching will appear after the first review.</p>
+        {% endfor %}
+      </section>
+    </div>
+    <section class="panel">
+      <h2>Thinking skills</h2>
+      <p class="muted">Initial diagnostic · out of 100</p>
+      {% if charts.baseline %}
+        <div class="plot">
+          <canvas id="baseline" aria-label="Diagnostic radar"></canvas>
+        </div>
+      {% else %}
+        <p class="empty">Waiting for diagnostic analysis.</p>
+      {% endif %}
+    </section>
+  </div>
+  <section class="panel" id="progress">
+    <h2>Skill performance</h2>
+    <p class="muted">Mentor marks as percentages. Practice includes all non-independent work.</p>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Skill</th>
+            <th>Diagnostic</th>
+            <th>Practice</th>
+            <th>Independent</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in skills %}
+            <tr>
+              <td>{{ s.name }}</td>
+              <td>{{ s.baseline|default_if_none:"—" }}</td>
+              <td>{{ s.practice|default_if_none:"—" }}</td>
+              <td>{{ s.independent|default_if_none:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="tags">
+      <span>With hints ·
+        {% if assisted != None %}
+          {{ assisted }}%
+        {% else %}
+          No results
+        {% endif %}
+      </span><span>Independent ·
+        {% if independent != None %}
+          {{ independent }}%
+        {% else %}
+          No results
+        {% endif %}
+      </span>
+    </div>
+  </section>
+  <div class="columns equal">
+    <section class="panel">
+      <h2>Performance history</h2>
+      {% if completed >= 2 %}
+        <div class="plot">
+          <canvas id="scores"></canvas>
+        </div>
+      {% else %}
+        <p class="empty">Complete two assignments to see a trend.</p>
+      {% endif %}
+    </section>
+    <section class="panel">
+      <h2>Hints per submission</h2>
+      {% if charts.hints %}
+        <div class="plot">
+          <canvas id="hints"></canvas>
+        </div>
+      {% else %}
+        <p class="empty">No hint-enabled submissions yet.</p>
+      {% endif %}
+    </section>
+  </div>
+  {% if user.role == "mentor" %}
+    {% include "report.html" %}
+  {% endif %}
+  {{ charts|json_script:"chart-data" }}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="reading">
+    <p class="eyebrow">Starting point</p>
+    <h1>Thinking diagnostic</h1>
+    {% if record %}
+      {% include "report.html" %}
+      {% if not record.result %}
+        <form method="post" data-busy="Analysing answers…">
+          {% csrf_token %}
+          <button class="btn btn-primary" name="action" value="retry">Retry analysis</button>
+        </form>
+      {% endif %}
+    {% else %}
+      <p>Work through five situations independently. Explain your assumptions and how you would test them. Hints are off for this assessment.</p>
+      <p class="muted">Each skill earns up to 25 points each for identifying constraints, reasoning with evidence, considering alternatives and reaching a testable conclusion.</p>
+      <form method="post" data-busy="Saving and analysing…">
+        {% csrf_token %}
+        {% for field in form %}
+          <section class="panel">
+            <div class="eyebrow">Question {{ forloop.counter }} of 5</div>
+            <h2>{{ field.label_tag }}</h2>
+            <p id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>
+            {{ field }}{{ field.errors }}
+          </section>
+        {% endfor %}
+        <button class="btn btn-primary">Submit diagnostic</button>
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}
